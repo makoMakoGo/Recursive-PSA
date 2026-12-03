@@ -1,0 +1,26 @@
+# Manuscript draft & LaTeX build artifacts (kept locally, not tracked)
+main.tex
+main.pdf
+fig_salinas.pdf
+build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+
+# Raw benchmark trial outputs & external datasets
+runs/
+data/
+*.mat
+*.part
+
+# MATLAB & OS temporary files
+*.asv
+*.mex*
+*~
+.DS_Store
+Thumbs.db
