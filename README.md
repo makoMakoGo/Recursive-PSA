@@ -11,17 +11,19 @@ Official MATLAB implementation of **Recursive Principal Skewness Analysis (RPSA)
 Principal Skewness Analysis (PSA) precomputes the $L \times L \times L$ third-order coskewness tensor $\mathcal{S}$ once to decouple direction searches from sample count $N$. Recently, **FastPSA** showed that the $m$-th orthogonal direction resides in a reduced core tensor $\mathcal{T}_d \in \mathbb{R}^{d \times d \times d}$ ($d = L - m + 1$), lowering inner iterations to $\Theta(d^3)$ flops. However, FastPSA reconstructs every $\mathcal{T}_d$ from scratch from the ambient tensor $\mathcal{S}$ via SVD null-space decomposition and full three-mode contractions at $\Theta(d L^3)$ flops per stage ($\Theta(L^5)$ total for full extraction).
 
 **RPSA** eliminates this global reconstruction bottleneck:
-- **Exact Subspace Truncation**: Aligning each extracted direction $\mathbf{a} \in \mathbb{R}^d$ with $-\operatorname{sign}(a_d)\mathbf{e}_d$ via a single parameter-free Householder reflection forces the $d$-th coordinate on $\mathbf{a}^\perp$ to vanish, reducing deflation to $(d-1)^3$ subtensor truncation.
+- **Exact Subspace Truncation**: Aligning each extracted direction $\mathbf{a} \in \mathbb{R}^d$ with $-\mathrm{sign}(a_d)\mathbf{e}_d$ via a single parameter-free Householder reflection forces the $d$-th coordinate on $\mathbf{a}^\perp$ to vanish, reducing deflation to $(d-1)^3$ subtensor truncation.
 - **Fused Supersymmetric Rank-One Update**: Exploiting Householder rank-one structure together with third-order supersymmetry collapses all three mode contractions into a single $(d-1)\times(d-1)$ symmetric matrix $\mathbf{A}$ and an in-place $8d^3$-flop update—attaining the $\Omega(d^3)$ output-size lower bound.
-- **Exact Solver Equivalence**: RPSA and RMPSA generate the exact same iterates in exact arithmetic as ambient PSA/MPSA and FastPSA/FastMPSA while maintaining $\|\mathbf{U}_p^T \mathbf{U}_p - \mathbf{I}_p\|_F = \mathcal{O}(L\epsilon_{\mathrm{mach}})$.
+- **Exact Solver Equivalence**: RPSA and RMPSA generate the exact same iterates in exact arithmetic as ambient PSA/MPSA and FastPSA/FastMPSA while maintaining $\lVert\mathbf{U}_p^T \mathbf{U}_p - \mathbf{I}_p\rVert_F = \mathcal{O}(L\epsilon _{\mathrm{mach}})$.
 
-### Flop Complexity ($p \le L$ Directions, $d = L - m + 1$; Full Extraction $p = L$ in Brackets)
+### Flop Complexity
+
+Stage-wise flop counts for extracting $p \le L$ directions ($d = L - m + 1$), with full extraction ($p = L$) in brackets:
 
 | Method | Projector / Basis $\mathbf{W}_d$ | Core Tensor $\mathcal{T}_d$ | Inner Solver Iterations |
 | :--- | :--- | :--- | :--- |
-| **PSA / MPSA** | $\Theta(p L^2)$ $[\Theta(L^3)]$ | $0$ | $\Theta\big(L^3 \sum_{m=1}^p p_m\big)$ $[\Theta(\bar{p} L^4)]$ |
-| **FastPSA / FastMPSA** | $\Theta(p L^3)$ $[\Theta(L^4)]$ | $\Theta\big(\sum_{m=1}^{p-1} d L^3\big)$ $[\Theta(L^5)]$ | $\Theta\big(\sum_{m=1}^p p_m d^3\big)$ $[\Theta(\bar{p} L^4)]$ |
-| **RPSA / RMPSA (Ours)** | **$\Theta\big(\sum_{m=1}^{p-1} L d\big)$ $[\Theta(L^3)]$** | **$\Theta\big(\sum_{m=1}^{p-1} d^3\big)$ $[\Theta(L^4)]$** | **$\Theta\big(\sum_{m=1}^p p_m d^3\big)$ $[\Theta(\bar{p} L^4)]$** |
+| **PSA / MPSA** | $\Theta(p L^2)$ $[\Theta(L^3)]$ | $0$ | $\Theta\big(L^3 \sum _{m=1}^p p_m\big)$ $[\Theta(\bar{p} L^4)]$ |
+| **FastPSA / FastMPSA** | $\Theta(p L^3)$ $[\Theta(L^4)]$ | $\Theta\big(\sum _{m=1}^{p-1} d L^3\big)$ $[\Theta(L^5)]$ | $\Theta\big(\sum _{m=1}^p p_m d^3\big)$ $[\Theta(\bar{p} L^4)]$ |
+| **RPSA / RMPSA (Ours)** | **$\Theta\big(\sum _{m=1}^{p-1} L d\big)$ $[\Theta(L^3)]$** | **$\Theta\big(\sum _{m=1}^{p-1} d^3\big)$ $[\Theta(L^4)]$** | **$\Theta\big(\sum _{m=1}^p p_m d^3\big)$ $[\Theta(\bar{p} L^4)]$** |
 
 ---
 
@@ -39,12 +41,12 @@ demo_quickstart
 
 This script verifies:
 1. Single-stage exactness of **Proposition 1** and **Theorem 1** ($\sim 10^{-16}$ relative residual);
-2. Orthonormality ($\|\mathbf{U}^T\mathbf{U} - \mathbf{I}\|_F \sim 10^{-15}$) and skewness equivalence with PSA and FastPSA ($\sim 10^{-14}$);
+2. Orthonormality ($\lVert\mathbf{U}^T\mathbf{U} - \mathbf{I}\rVert_F \sim 10^{-15}$) and skewness equivalence with PSA and FastPSA ($\sim 10^{-14}$);
 3. Paired runtime speedups across `PSA`, `FastPSA`, `RPSA`, `MPSA`, `FastMPSA`, and `RMPSA`.
 
 ### 2. Standalone Function Usage (`rpsa.m`)
 
-Drop [`rpsa.m`](rpsa.m) into your project to extract $p \le L$ orthogonal skewness directions and features from an $N \times L$ observation matrix `X` ($N$ pixels/samples by $L$ bands/features, $N > L$):
+Drop [`rpsa.m`](rpsa.m) into your project to extract $p \le L$ orthogonal skewness directions and features from an $N \times L$ observation matrix `X` ($N$ pixels/samples by $L$ bands/features, $N \gt L$):
 
 ```matlab
 % RPSA (standard HOPM inner solver)
@@ -65,16 +67,18 @@ Drop [`rpsa.m`](rpsa.m) into your project to extract $p \le L$ orthogonal skewne
   <img src="assets/fig_salinas.png" width="98%" alt="AVIRIS Salinas Runtime Benchmarks">
 </p>
 
-### Full-Extraction Stage-Wise Search Time at $p = L = 200$, $N = 10^4$ (30-Trial Mean $\pm$ Std)
+### Full-Extraction Stage-Wise Search Time
+
+Stage-wise runtime on AVIRIS Salinas at $p = L = 200$, $N = 10^4$ (30-trial mean ± std):
 
 | Method | Basis $\mathbf{W}_d$ (s) | Core Tensor $\mathcal{T}_d$ (s) | Inner Solver (s) | Total Search (s) | Speedup (vs. Amb. / Fast) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| PSA | 0.05 | 0 | 136.04 | 136.09 $\pm$ 29.33 | 1.00$\times$ / — |
-| FastPSA | 0.31 | 7.94 | 6.13 | 14.38 $\pm$ 4.38 | 9.46$\times$ / 1.00$\times$ |
-| **RPSA (Ours)** | **0.02** | **1.19** | **5.93** | **7.14 $\pm$ 2.72** | **19.07$\times$ / 2.01$\times$** |
-| MPSA | 0.05 | 0 | 29.70 | 29.75 $\pm$ 6.35 | 1.00$\times$ / — |
-| FastMPSA | 0.31 | 7.87 | 3.76 | 11.94 $\pm$ 3.09 | 2.49$\times$ / 1.00$\times$ |
-| **RMPSA (Ours)** | **0.02** | **1.19** | **3.66** | **4.87 $\pm$ 1.42** | **6.10$\times$ / 2.45$\times$** |
+| PSA | 0.05 | 0 | 136.04 | 136.09 ± 29.33 | 1.00× / — |
+| FastPSA | 0.31 | 7.94 | 6.13 | 14.38 ± 4.38 | 9.46× / 1.00× |
+| **RPSA (Ours)** | **0.02** | **1.19** | **5.93** | **7.14 ± 2.72** | **19.07× / 2.01×** |
+| MPSA | 0.05 | 0 | 29.70 | 29.75 ± 6.35 | 1.00× / — |
+| FastMPSA | 0.31 | 7.87 | 3.76 | 11.94 ± 3.09 | 2.49× / 1.00× |
+| **RMPSA (Ours)** | **0.02** | **1.19** | **3.66** | **4.87 ± 1.42** | **6.10× / 2.45×** |
 
 ### Instant Figure & Table Reproduction (Pre-Aggregated 30-Trial Summary)
 
